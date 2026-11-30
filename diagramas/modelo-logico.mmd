@@ -1,0 +1,129 @@
+erDiagram
+    usuario ||--o| aluno : "id_usuario"
+    usuario ||--o| instrutor : "id_usuario"
+    instrutor ||--o{ curso : "id_instrutor"
+    categoria ||--o{ curso : "id_categoria"
+    curso ||--o{ modulo : "id_curso"
+    modulo ||--o{ aula : "id_modulo"
+    aula ||--o{ material : "id_aula"
+    modulo ||--o{ questionario : "id_modulo"
+    aluno ||--o{ matricula : "id_aluno"
+    curso ||--o{ matricula : "id_curso"
+    matricula ||--o{ progresso_aula : "id_matricula"
+    aula ||--o{ progresso_aula : "id_aula"
+    matricula ||--o{ tentativa_questionario : "id_matricula"
+    questionario ||--o{ tentativa_questionario : "id_questionario"
+    matricula ||--o{ pagamento : "id_matricula"
+    matricula ||--o| certificado : "id_matricula"
+    matricula ||--o| avaliacao_curso : "id_matricula"
+
+    usuario {
+        INTEGER id_usuario PK
+        VARCHAR_100 nome
+        VARCHAR_150 email UK
+        CHAR_11 cpf UK
+        VARCHAR_100 senha_hash
+        VARCHAR_20 telefone
+        BOOLEAN administrador
+        BOOLEAN ativo
+        TIMESTAMPTZ data_cadastro
+    }
+    aluno {
+        INTEGER id_usuario PK,FK
+        DATE data_nascimento
+        VARCHAR_20 escolaridade
+    }
+    instrutor {
+        INTEGER id_usuario PK,FK
+        VARCHAR_100 area_atuacao
+        TEXT biografia
+    }
+    categoria {
+        INTEGER id_categoria PK
+        VARCHAR_60 nome UK
+        VARCHAR_255 descricao
+    }
+    curso {
+        INTEGER id_curso PK
+        INTEGER id_instrutor FK
+        INTEGER id_categoria FK
+        VARCHAR_150 titulo
+        TEXT descricao
+        NUMERIC_10_2 preco
+        SMALLINT carga_horaria
+        VARCHAR_13 nivel
+        VARCHAR_9 status
+        TIMESTAMPTZ data_criacao
+        TIMESTAMPTZ data_publicacao
+    }
+    modulo {
+        INTEGER id_modulo PK
+        INTEGER id_curso FK
+        VARCHAR_150 titulo
+        VARCHAR_500 descricao
+        SMALLINT ordem
+    }
+    aula {
+        INTEGER id_aula PK
+        INTEGER id_modulo FK
+        VARCHAR_150 titulo
+        VARCHAR_5 tipo
+        VARCHAR_500 url_conteudo
+        SMALLINT duracao_minutos
+        SMALLINT ordem
+    }
+    material {
+        INTEGER id_material PK
+        INTEGER id_aula FK
+        VARCHAR_150 titulo
+        VARCHAR_7 tipo
+        VARCHAR_500 url
+    }
+    questionario {
+        INTEGER id_questionario PK
+        INTEGER id_modulo FK
+        VARCHAR_150 titulo
+        NUMERIC_4_2 nota_minima
+    }
+    matricula {
+        INTEGER id_matricula PK
+        INTEGER id_aluno FK
+        INTEGER id_curso FK
+        TIMESTAMPTZ data_matricula
+        VARCHAR_9 status
+        TIMESTAMPTZ data_conclusao
+    }
+    progresso_aula {
+        INTEGER id_matricula PK,FK
+        INTEGER id_aula PK,FK
+        TIMESTAMPTZ data_conclusao
+    }
+    tentativa_questionario {
+        INTEGER id_tentativa PK
+        INTEGER id_matricula FK
+        INTEGER id_questionario FK
+        NUMERIC_4_2 nota
+        TIMESTAMPTZ data_tentativa
+    }
+    pagamento {
+        INTEGER id_pagamento PK
+        INTEGER id_matricula FK
+        NUMERIC_10_2 valor
+        VARCHAR_6 forma_pagamento
+        VARCHAR_8 status
+        TIMESTAMPTZ data_criacao
+        TIMESTAMPTZ data_confirmacao
+    }
+    certificado {
+        INTEGER id_certificado PK
+        INTEGER id_matricula FK,UK
+        UUID codigo_verificacao UK
+        TIMESTAMPTZ data_emissao
+    }
+    avaliacao_curso {
+        INTEGER id_avaliacao PK
+        INTEGER id_matricula FK,UK
+        SMALLINT nota
+        VARCHAR_1000 comentario
+        TIMESTAMPTZ data_avaliacao
+    }
