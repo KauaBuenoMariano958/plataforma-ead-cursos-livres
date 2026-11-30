@@ -1,0 +1,9 @@
+# Normaliza as quebras de linha: o repositório guarda LF, cada um vê no
+# formato do seu sistema. Os scripts .sh PRECISAM ficar com LF, senão o
+# bash do Linux/Docker falha com "\r: command not found".
+* text=auto eol=lf
+*.sh  text eol=lf
+*.sql text eol=lf
+*.pdf binary
+*.zip binary
+*.png binary

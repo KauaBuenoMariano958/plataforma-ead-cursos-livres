@@ -1,0 +1,9 @@
+*.backup
+*.dump
+*.log
+.env
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.backup-ensaio/
