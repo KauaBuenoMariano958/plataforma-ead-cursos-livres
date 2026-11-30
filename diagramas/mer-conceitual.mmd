@@ -1,0 +1,114 @@
+erDiagram
+    USUARIO ||--o| ALUNO : "é"
+    USUARIO ||--o| INSTRUTOR : "é"
+    INSTRUTOR ||--o{ CURSO : "ministra"
+    CATEGORIA ||--o{ CURSO : "classifica"
+    CURSO ||--o{ MODULO : "contém"
+    MODULO ||--o{ AULA : "contém"
+    AULA ||--o{ MATERIAL : "possui"
+    MODULO ||--o{ QUESTIONARIO : "avalia com"
+    ALUNO ||--o{ MATRICULA : "faz"
+    CURSO ||--o{ MATRICULA : "recebe"
+    MATRICULA ||--o{ PROGRESSO_AULA : "registra"
+    AULA ||--o{ PROGRESSO_AULA : "é concluída em"
+    MATRICULA ||--o{ TENTATIVA_QUESTIONARIO : "tem"
+    QUESTIONARIO ||--o{ TENTATIVA_QUESTIONARIO : "recebe"
+    MATRICULA ||--o{ PAGAMENTO : "paga"
+    MATRICULA ||--o| CERTIFICADO : "gera"
+    MATRICULA ||--o| AVALIACAO_CURSO : "recebe"
+
+    USUARIO {
+        id id_usuario
+        texto nome
+        texto email
+        texto cpf
+        texto senha_hash
+        texto telefone
+        booleano administrador
+        booleano ativo
+        datahora data_cadastro
+    }
+    ALUNO {
+        id id_usuario
+        data data_nascimento
+        texto escolaridade
+    }
+    INSTRUTOR {
+        id id_usuario
+        texto biografia
+        texto area_atuacao
+    }
+    CATEGORIA {
+        id id_categoria
+        texto nome
+        texto descricao
+    }
+    CURSO {
+        id id_curso
+        texto titulo
+        texto descricao
+        dinheiro preco
+        inteiro carga_horaria
+        texto nivel
+        texto status
+        datahora data_criacao
+        datahora data_publicacao
+    }
+    MODULO {
+        id id_modulo
+        texto titulo
+        texto descricao
+        inteiro ordem
+    }
+    AULA {
+        id id_aula
+        texto titulo
+        texto tipo
+        texto url_conteudo
+        inteiro duracao_minutos
+        inteiro ordem
+    }
+    MATERIAL {
+        id id_material
+        texto titulo
+        texto tipo
+        texto url
+    }
+    QUESTIONARIO {
+        id id_questionario
+        texto titulo
+        decimal nota_minima
+    }
+    MATRICULA {
+        id id_matricula
+        datahora data_matricula
+        texto status
+        datahora data_conclusao
+    }
+    PROGRESSO_AULA {
+        datahora data_conclusao
+    }
+    TENTATIVA_QUESTIONARIO {
+        id id_tentativa
+        decimal nota
+        datahora data_tentativa
+    }
+    PAGAMENTO {
+        id id_pagamento
+        dinheiro valor
+        texto forma_pagamento
+        texto status
+        datahora data_criacao
+        datahora data_confirmacao
+    }
+    CERTIFICADO {
+        id id_certificado
+        texto codigo_verificacao
+        datahora data_emissao
+    }
+    AVALIACAO_CURSO {
+        id id_avaliacao
+        inteiro nota
+        texto comentario
+        datahora data_avaliacao
+    }

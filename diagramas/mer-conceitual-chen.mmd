@@ -1,0 +1,47 @@
+flowchart LR
+    USUARIO[USUARIO]
+    ALUNO[ALUNO]
+    INSTRUTOR[INSTRUTOR]
+    CATEGORIA[CATEGORIA]
+    CURSO[CURSO]
+    MODULO[MODULO]
+    AULA[AULA]
+    MATERIAL[MATERIAL]
+    QUESTIONARIO[QUESTIONARIO]
+    MATRICULA[[MATRICULA]]
+    PAGAMENTO[PAGAMENTO]
+    CERTIFICADO[CERTIFICADO]
+    AVALIACAO[AVALIACAO_CURSO]
+
+    ESP{{"especialização<br/>parcial / sobreposta"}}
+    USUARIO --- ESP
+    ESP --- ALUNO
+    ESP --- INSTRUTOR
+
+    R3{ministra}
+    INSTRUTOR ---|"(1,1)"| R3 ---|"(0,N)"| CURSO
+    R4{classifica}
+    CATEGORIA ---|"(1,1)"| R4 ---|"(0,N)"| CURSO
+    R5{contém}
+    CURSO ---|"(1,1)"| R5 ---|"(0,N)"| MODULO
+    R6{contém}
+    MODULO ---|"(1,1)"| R6 ---|"(0,N)"| AULA
+    R7{possui}
+    AULA ---|"(1,1)"| R7 ---|"(0,N)"| MATERIAL
+    R8{avalia com}
+    MODULO ---|"(1,1)"| R8 ---|"(0,N)"| QUESTIONARIO
+
+    R9{matricula}
+    ALUNO ---|"(0,N)"| R9 ---|"(0,N)"| CURSO
+    R9 -.- MATRICULA
+
+    R10{conclui}
+    MATRICULA ---|"(0,N)"| R10 ---|"(0,N)"| AULA
+    R11{tenta}
+    MATRICULA ---|"(0,N)"| R11 ---|"(0,N)"| QUESTIONARIO
+    R12{paga}
+    MATRICULA ---|"(1,1)"| R12 ---|"(0,N)"| PAGAMENTO
+    R13{gera}
+    MATRICULA ---|"(1,1)"| R13 ---|"(0,1)"| CERTIFICADO
+    R14{recebe}
+    MATRICULA ---|"(1,1)"| R14 ---|"(0,1)"| AVALIACAO
