@@ -1,0 +1,62 @@
+# =====================================================================
+# Plataforma EaD — Cursos Livres | Grupo CaroninhaGold
+# Ajustes do postgresql.conf para o servidor de produção (Entrega 6).
+# Servidor dimensionado: 2 vCPU, 4 GB de RAM, SSD de 40 GB, PostgreSQL 16.
+# Só aparecem os parâmetros que mudam em relação ao padrão.
+# =====================================================================
+
+# --- Conexões e segurança ---------------------------------------------
+listen_addresses = '10.0.0.10'          # IP da rede privada; o banco NÃO fica exposto na internet
+port = 5432
+max_connections = 100                   # a aplicação usa pool (no máximo 50 conexões, CONNECTION LIMIT do app_ead)
+password_encryption = scram-sha-256
+ssl = on                                # conexões criptografadas (certificado em ssl_cert_file/ssl_key_file)
+ssl_min_protocol_version = 'TLSv1.2'
+
+# --- Memória (regra prática: 25% da RAM para shared_buffers) -----------
+shared_buffers = 1GB                    # o banco do 3º ano (~180 MB) cabe inteiro na memória
+effective_cache_size = 3GB              # RAM que o planejador pode contar como cache (PostgreSQL + sistema)
+work_mem = 16MB                         # por operação de ordenação/hash; 16 MB x conexões ativas ainda cabe
+maintenance_work_mem = 256MB            # VACUUM, CREATE INDEX e restauração mais rápidos
+
+# --- Disco SSD ----------------------------------------------------------
+random_page_cost = 1.1                  # em SSD, leitura aleatória custa quase o mesmo que sequencial
+effective_io_concurrency = 200
+
+# --- WAL e checkpoints --------------------------------------------------
+wal_level = replica                     # necessário para arquivar WAL e para uma réplica (fase 2)
+checkpoint_timeout = 15min
+max_wal_size = 2GB
+min_wal_size = 256MB
+wal_compression = on
+
+# Fase 2 (recuperação até o minuto, RPO ≤ 5 min): arquivar cada segmento de WAL
+# archive_mode = on
+# archive_command = 'test ! -f /var/backups/wal/%f && cp %p /var/backups/wal/%f'
+# archive_timeout = 300                 # força um segmento a cada 5 min, mesmo com pouco movimento
+
+# --- Autovacuum (padrão é adequado; só registramos o que demora) -------
+autovacuum = on
+log_autovacuum_min_duration = 1s
+
+# --- Logs (auditoria e diagnóstico) ------------------------------------
+logging_collector = on
+log_directory = 'log'
+log_filename = 'postgresql-%Y-%m-%d.log'
+log_rotation_age = 1d
+log_line_prefix = '%m [%p] %u@%d %r '   # data, processo, usuário@banco, origem
+log_connections = on
+log_disconnections = on
+log_statement = 'ddl'                   # toda alteração de estrutura fica registrada
+log_min_duration_statement = 500ms      # consultas lentas (a meta é 200 ms)
+log_lock_waits = on
+log_temp_files = 0
+
+# --- Estatísticas de consultas -----------------------------------------
+shared_preload_libraries = 'pg_stat_statements'
+pg_stat_statements.track = all
+track_io_timing = on
+
+# --- Localização ---------------------------------------------------------
+timezone = 'America/Sao_Paulo'
+lc_messages = 'pt_BR.UTF-8'

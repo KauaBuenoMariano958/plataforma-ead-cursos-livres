@@ -1,0 +1,26 @@
+# =====================================================================
+# Plataforma EaD — Cursos Livres | Grupo CaroninhaGold
+# Regras de acesso (pg_hba.conf) do servidor de produção (Entrega 6).
+# O PostgreSQL lê de cima para baixo e usa a PRIMEIRA linha que combinar.
+# Tudo que não estiver liberado aqui é recusado.
+# =====================================================================
+# TIPO    BANCO           USUÁRIO         ORIGEM            MÉTODO
+
+# Administração local (no próprio servidor, pelo socket do sistema)
+local     all             postgres                          peer
+local     plataforma_ead  backup_ead                        peer map=backup
+
+# Aplicação: só do servidor da aplicação, só com TLS
+hostssl   plataforma_ead  app_ead         10.0.0.20/32      scram-sha-256
+
+# DBA, suporte e relatório: só pela VPN da equipe, só com TLS
+hostssl   plataforma_ead  dba_ead         10.8.0.0/24       scram-sha-256
+hostssl   plataforma_ead  suporte_ead     10.8.0.0/24       scram-sha-256
+hostssl   plataforma_ead  relatorio_ead   10.8.0.0/24       scram-sha-256
+
+# Réplica de leitura (fase 2)
+# hostssl replication     replicador      10.0.0.11/32      scram-sha-256
+
+# Qualquer outra tentativa: recusada (e registrada no log)
+host      all             all             0.0.0.0/0         reject
+host      all             all             ::/0              reject
